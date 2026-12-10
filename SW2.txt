@@ -1,0 +1,88 @@
+ SW2
+ ------------------------------------------------------------
+enable
+configure terminal
+hostname SW2
+banner motd #Acceso restringido - Hendri Miguel Guzman Hernandez - 20260532#
+vlan 300
+name Docentes_Estudiantes
+exit
+vlan 500
+name Academicos
+exit
+vlan 999
+name Admin_Nativa
+exit
+interface range fa0/9 , fa0/17
+switchport mode access
+switchport access vlan 500
+switchport nonegotiate
+spanning-tree portfast
+spanning-tree bpduguard enable
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+no shutdown
+exit
+interface range fa0/5 - 6 , fa0/20
+switchport mode access
+switchport access vlan 300
+switchport nonegotiate
+spanning-tree portfast
+spanning-tree bpduguard enable
+switchport port-security
+switchport port-security maximum 2
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+no shutdown
+exit
+interface range fa0/23 - 24
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport nonegotiate
+channel-group 1 mode active
+no shutdown
+exit
+interface port-channel 1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport nonegotiate
+no shutdown
+exit
+interface gi0/1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport nonegotiate
+no shutdown
+exit
+spanning-tree mode rapid-pvst
+spanning-tree vlan 300,500,999 root primary
+interface vlan 999
+ip address 5.32.75.117 255.255.255.240
+no shutdown
+exit
+ip default-gateway 5.32.75.113
+end
+write memory
+
+ SEGURIDAD SW2
+ ------------------------------------------------------------
+enable
+configure terminal
+ip arp inspection vlan 300,500
+interface gi0/1
+ip arp inspection trust
+exit
+interface port-channel 1
+ip arp inspection trust
+exit
+interface range fa0/23 - 24
+ip arp inspection trust
+exit
+end
+write memory
+

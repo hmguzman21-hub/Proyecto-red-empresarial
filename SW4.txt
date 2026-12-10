@@ -1,0 +1,64 @@
+ SW4
+------------------------------------------------------------
+enable
+configure terminal
+hostname SW4
+banner motd #Acceso restringido - Hendri Miguel Guzman Hernandez - 20260532#
+vlan 2
+name Servidores
+exit
+vlan 3
+name Empleados
+exit
+vlan 4
+name Finanzas
+exit
+vlan 5
+name TI
+exit
+vlan 6
+name WIFI
+exit
+vlan 7
+name Nativa
+exit
+interface gi0/1
+switchport mode trunk
+switchport trunk native vlan 7
+switchport trunk allowed vlan 2-7
+switchport nonegotiate
+no shutdown
+exit
+interface range fa0/2 - 3
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+interface gi0/2
+switchport mode access
+switchport access vlan 6
+switchport nonegotiate
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+exit
+spanning-tree mode rapid-pvst
+end
+write memory
+
+ SEGURIDAD SW4
+ ------------------------------------------------------------
+enable
+configure terminal
+ip arp inspection vlan 6
+interface gi0/1
+ip arp inspection trust
+exit
+interface gi0/2
+ip arp inspection trust
+exit
+end
+write memory
