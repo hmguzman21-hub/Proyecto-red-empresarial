@@ -1,5 +1,8 @@
 enable
 configure terminal
+
+! Configuración básica y seguridad
+
 hostname ISP
 no ip domain-lookup
 banner motd #Acceso restringido - Hendri Miguel Guzman Hernandez - 20260532#
@@ -8,11 +11,17 @@ interface GigabitEthernet0/0
  ip address 8.8.8.1 255.255.255.0
  no shutdown
  exit
+
+! Configuración de interfaces
+
 interface GigabitEthernet0/0/0
  description Conexion hacia R3-DHCP
  ip address 209.165.200.226 255.255.255.248
  no shutdown
  exit
+
+! Ruteo estático
+
 ip route 5.32.0.0 255.255.0.0 209.165.200.225
 end
 write memory
