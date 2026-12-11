@@ -2,8 +2,16 @@
 ! ------------------------------------------------------------
 enable
 configure terminal
+
+! Configuración básica y seguridad
+! Identificamos el dispositivo y establecemos un aviso de acceso restringido.
+
 hostname SW1
 banner motd #Acceso restringido - Hendri Miguel Guzman Hernandez - 20260532#
+
+! Creación de VLAN
+! Creamos y nombramos las VLAN para separar los departamentos y servicios de la red.
+
 vlan 300
 name Docentes_Estudiantes
 exit
@@ -13,6 +21,10 @@ exit
 vlan 999
 name Admin_Nativa
 exit
+
+! Puertos de acceso - VLAN 500 (Académicos)
+! Asignamos los puertos a su VLAN y activamos PortFast y BPDU Guard. Limitamos las MAC aprendidas
+
 interface range fa0/9 , fa0/17
 switchport mode access
 switchport access vlan 500
@@ -25,6 +37,10 @@ switchport port-security mac-address sticky
 switchport port-security violation shutdown
 no shutdown
 exit
+
+! Puertos de acceso - VLAN 300 (Docentes y estudiantes)
+! Asignamos los puertos a su VLAN y activamos PortFast y BPDU Guard. Limitamos las MAC aprendidas 
+
 interface range fa0/6 , fa0/20
 switchport mode access
 switchport access vlan 300
@@ -37,6 +53,10 @@ switchport port-security mac-address sticky
 switchport port-security violation shutdown
 no shutdown
 exit
+
+! EtherChannel - LACP
+! Agrupamos los enlaces físicos en el Port-channel 1 mediante LACP en modo activo.
+
 interface range fa0/23 - 24
 switchport mode trunk
 switchport trunk native vlan 999
@@ -45,6 +65,10 @@ switchport nonegotiate
 channel-group 1 mode active
 no shutdown
 exit
+
+! Configuración del Port-channel
+! Configuramos el enlace lógico como troncal con las VLAN permitidas.
+
 interface port-channel 1
 switchport mode trunk
 switchport trunk native vlan 999
@@ -52,6 +76,10 @@ switchport trunk allowed vlan 300,500,999
 switchport nonegotiate
 no shutdown
 exit
+
+! Enlace troncal - router
+! Transportamos las VLAN permitidas, usamos la VLAN nativa 999 y desactivamos DTP.
+
 interface gi0/1
 switchport mode trunk
 switchport trunk native vlan 999
@@ -59,17 +87,37 @@ switchport trunk allowed vlan 300,500,999
 switchport nonegotiate
 no shutdown
 exit
+
+! Spanning Tree
+! Activamos Rapid PVST+ para evitar bucles y facilitar la convergencia de la red.
+
 spanning-tree mode rapid-pvst
+
+! Administración del switch
+! Asignamos una dirección IP a la VLAN de administración.
+
 interface vlan 999
 ip address 5.32.75.116 255.255.255.240
 no shutdown
 exit
+
+! Puerta de enlace de administración
+! Usamos la IP virtual HSRP para alcanzar redes remotas desde el switch.
+
 ip default-gateway 5.32.75.113
+
+! Guardado de la configuración
+! Guardamos los cambios para conservarlos después de un reinicio.
+
 end
 write memory
 
  SEGURIDAD SW1
  ------------------------------------------------------------
+
+! Seguridad adicional - Inspección ARP
+! Configuramos DAI en las VLAN indicadas y marcamos los enlaces de confianza. Su funcionamiento requiere bindings DHCP o ACL ARP válidos.
+
 enable
 configure terminal
 ip arp inspection vlan 300,500
@@ -82,5 +130,9 @@ exit
 interface range fa0/23 - 24
 ip arp inspection trust
 exit
+
+! Guardado de la configuración
+! Guardamos los cambios para conservarlos después de un reinicio.
+
 end
 write memory
