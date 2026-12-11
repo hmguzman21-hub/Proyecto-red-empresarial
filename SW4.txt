@@ -2,8 +2,16 @@
 ------------------------------------------------------------
 enable
 configure terminal
+
+! Configuración básica y seguridad
+! Identificamos el dispositivo y establecemos un aviso de acceso restringido.
+
 hostname SW4
 banner motd #Acceso restringido - Hendri Miguel Guzman Hernandez - 20260532#
+
+! Creación de VLAN
+! Creamos y nombramos las VLAN para separar los departamentos y servicios de la red.
+
 vlan 2
 name Servidores
 exit
@@ -22,6 +30,15 @@ exit
 vlan 7
 name Nativa
 exit
+
+! Spanning Tree
+! Activamos Rapid PVST+ para evitar bucles y facilitar la convergencia de la red.
+
+spanning-tree mode rapid-pvst
+
+! Enlace troncal - SMC1
+! Transportamos las VLAN permitidas, usamos la VLAN nativa 7 y desactivamos DTP.
+
 interface gi0/1
 switchport mode trunk
 switchport trunk native vlan 7
@@ -29,6 +46,10 @@ switchport trunk allowed vlan 2-7
 switchport nonegotiate
 no shutdown
 exit
+
+! Conexión de puntos de acceso
+! Asignamos los puertos de los AP a la VLAN 6 y activamos PortFast y BPDU Guard.
+
 interface range fa0/2 - 3
 switchport mode access
 switchport access vlan 6
@@ -37,6 +58,10 @@ spanning-tree portfast
 spanning-tree bpduguard enable
 no shutdown
 exit
+
+! Conexión del controlador WLC
+! Asignamos el puerto del controlador inalámbrico a la VLAN 6.
+
 interface gi0/2
 switchport mode access
 switchport access vlan 6
@@ -45,12 +70,21 @@ spanning-tree portfast
 spanning-tree bpduguard enable
 no shutdown
 exit
-spanning-tree mode rapid-pvst
+
+! Guardado de la configuración
+! Guardamos los cambios para conservarlos después de un reinicio.
+
 end
 write memory
 
  SEGURIDAD SW4
  ------------------------------------------------------------
+
+
+! Ajustes de diagnóstico Wi-Fi
+! Desactivamos la inspección ARP y DHCP snooping en la VLAN 6 para el diagnóstico de conectividad.
+!seguridad ARP Inspection (DAI) del SW4
+
 enable
 configure terminal
 ip arp inspection vlan 6
