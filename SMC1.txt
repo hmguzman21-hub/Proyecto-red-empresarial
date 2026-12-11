@@ -2,8 +2,16 @@
  ------------------------------------------------------------
 enable
 configure terminal
+
+! Configuración básica y seguridad
+! Identificamos el dispositivo y establecemos un aviso de acceso restringido.
+
 hostname SMC1
 banner motd #Acceso restringido - Hendri Miguel Guzman Hernandez - 20260532#
+
+! Acceso remoto seguro mediante SSH
+! Configuramos el dominio, usuarios locales, claves RSA y SSH versión 2. Las claves se sustituyen por ejemplos para publicar.
+
 ip domain-name itla.edu.do
 username Admin secret Cisco123
 username 20260532 secret Cisco123
@@ -13,7 +21,15 @@ line vty 0 15
 login local
 transport input ssh
 exit
+
+! Enrutamiento de capa 3
+! Habilitamos el enrutamiento entre las VLAN del switch multicapa.
+
 ip routing
+
+! Creación de VLAN
+! Creamos y nombramos las VLAN para separar los departamentos y servicios de la red.
+
 vlan 2
 name Servidores
 exit
@@ -32,6 +48,9 @@ exit
 vlan 7
 name Nativa
 exit
+
+! Configuración de las interfaces VLAN (SVI) y DHCP Relay
+
 interface vlan 2
 ip address 5.32.74.129 255.255.255.128
 ip helper-address 5.32.75.97
@@ -57,11 +76,17 @@ ip address 5.32.72.1 255.255.254.0
 ip helper-address 5.32.75.97
 no shutdown
 exit
+
+! Configuración de la interfaz física de capa 3
+
 interface gi1/1/1
 no switchport
 ip address 5.32.75.98 255.255.255.252
 no shutdown
 exit
+
+! Configuración de EtherChannel mediante LACP
+
 interface range gi1/0/22 - 23
 switchport mode trunk
 switchport trunk native vlan 7
@@ -70,6 +95,9 @@ switchport nonegotiate
 channel-group 2 mode active
 no shutdown
 exit
+
+! Configuración de la interfaz lógica Port-Channel
+
 interface port-channel 2
 switchport mode trunk
 switchport trunk native vlan 7
@@ -77,6 +105,9 @@ switchport trunk allowed vlan 2-7
 switchport nonegotiate
 no shutdown
 exit
+
+! Configuración de otro enlace troncal (Trunk)
+
 interface gi1/0/24
 switchport mode trunk
 switchport trunk native vlan 7
@@ -84,8 +115,26 @@ switchport trunk allowed vlan 2-7
 switchport nonegotiate
 no shutdown
 exit
+
+! Configuración de puertos de acceso no utilizados
+
+interface range gi1/0/1-21, gi1/1/2-4
+switchport mode access
+switchport access vlan 7
+shutdown
+
+! Ruta predeterminada
+! Enviamos el tráfico hacia redes desconocidas al siguiente router.
+
 ip route 0.0.0.0 0.0.0.0 5.32.75.97
+
+! Configuración de Spanning Tree (Rapid-PVST)
+
 spanning-tree mode rapid-pvst
 spanning-tree vlan 2-7 root primary
+
+! Guardado de la configuración
+! Guardamos los cambios para conservarlos después de un reinicio.
+
 end
 write memory
