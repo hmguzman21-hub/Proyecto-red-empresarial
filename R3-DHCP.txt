@@ -1,28 +1,53 @@
 enable
 configure terminal
+
+! Configuración básica y seguridad
+! Identificamos el dispositivo y establecemos un aviso de acceso restringido.
+
 hostname R3-DHCP
 no ip domain-lookup
 banner motd #Acceso restringido - Hendri Miguel Guzman Hernandez - 20260532#
+
+! Conexión hacia R1
+! Asignamos la dirección IP y habilitamos el enlace.
+
+
 interface GigabitEthernet0/0/0
  description Conexion hacia R1
  ip address 5.32.75.101 255.255.255.252
  no shutdown
  exit
+
+! Conexión hacia R2
+! Asignamos la dirección IP y habilitamos el enlace.
+
 interface GigabitEthernet0/1/0
  description Conexion hacia R2
  ip address 5.32.75.105 255.255.255.252
  no shutdown
  exit
+
+! Conexión hacia SMC1
+! Asignamos la dirección IP y habilitamos el enlace.
+
 interface GigabitEthernet0/2/0
  description Conexion hacia SMC1
  ip address 5.32.75.97 255.255.255.252
  no shutdown
  exit
+
+! Conexión hacia ISP
+! Asignamos la dirección IP y habilitamos el enlace.
+
 interface GigabitEthernet0/3/0
  description Conexion hacia ISP
  ip address 209.165.200.225 255.255.255.248
  no shutdown
  exit
+
+! Activación de DHCP y exclusión de direcciones
+! Habilitamos DHCP y reservamos las IP que no deben asignarse automáticamente.
+
 service dhcp
 ip dhcp excluded-address 5.32.74.129 5.32.74.132
 ip dhcp excluded-address 5.32.74.1
@@ -32,58 +57,107 @@ ip dhcp excluded-address 5.32.72.1 5.32.72.10
 ip dhcp excluded-address 5.32.64.1 5.32.64.3
 ip dhcp excluded-address 5.32.75.33 5.32.75.35
 ip dhcp excluded-address 5.32.75.113 5.32.75.117
+
+! Pool DHCP - SERVIDORES
+! Definimos la subred, puerta de enlace y servidor DNS para asignar los parámetros de red.
+
 ip dhcp pool SERVIDORES
  network 5.32.74.128 255.255.255.128
  default-router 5.32.74.129
  dns-server 5.32.74.131
  exit
+
+! Pool DHCP - EMPLEADOS
+! Definimos la subred, puerta de enlace y servidor DNS para asignar los parámetros de red.
+
 ip dhcp pool EMPLEADOS
  network 5.32.74.0 255.255.255.128
  default-router 5.32.74.1
  dns-server 5.32.74.131
  exit
+
+! Pool DHCP - FINANZAS
+! Definimos la subred, puerta de enlace y servidor DNS para asignar los parámetros de red.
+
+
 no ip dhcp pool FINANZAS
 ip dhcp pool FINANZAS
  network 5.32.75.0 255.255.255.224
  default-router 5.32.75.1
  dns-server 5.32.74.131
  exit
+
+! Pool DHCP - TI
+! Definimos la subred, puerta de enlace y servidor DNS para asignar los parámetros de red.
+
 ip dhcp pool TI
  network 5.32.75.64 255.255.255.224
  default-router 5.32.75.65
  dns-server 5.32.74.131
  exit
+
+! Pool DHCP - WIFI
+! Definimos la subred, puerta de enlace y servidor DNS para asignar los parámetros de red.
+
 ip dhcp pool WIFI
  network 5.32.72.0 255.255.254.0
  default-router 5.32.72.1
  dns-server 5.32.74.131
  exit
+
+! Pool DHCP - DOCENTES
+! Definimos la subred, puerta de enlace y servidor DNS para asignar los parámetros de red.
+
 ip dhcp pool DOCENTES
  network 5.32.64.0 255.255.248.0
  default-router 5.32.64.1
  dns-server 5.32.74.131
  exit
+
+! Pool DHCP - ACADEMICO
+! Definimos la subred, puerta de enlace y servidor DNS para asignar los parámetros de red.
+
 ip dhcp pool ACADEMICO
  network 5.32.75.32 255.255.255.240
  default-router 5.32.75.33
  dns-server 5.32.74.131
  exit
+
+! Pool DHCP - ADMIN
+! Definimos la subred, puerta de enlace y servidor DNS para asignar los parámetros de red.
+
 ip dhcp pool ADMIN
  network 5.32.75.112 255.255.255.240
  default-router 5.32.75.113
  dns-server 5.32.74.131
  exit
+
+! Rutas estáticas hacia SMC1
+! Establecemos rutas hacia las redes conectadas al switch multicapa.
+
 ip route 5.32.74.128 255.255.255.128 5.32.75.98
 ip route 5.32.74.0 255.255.255.128 5.32.75.98
 ip route 5.32.75.0 255.255.255.224 5.32.75.98
 ip route 5.32.75.64 255.255.255.224 5.32.75.98
 ip route 5.32.72.0 255.255.254.0 5.32.75.98
+
+! Rutas principales y de respaldo
+! Usamos R2 como siguiente salto principal y R1 como respaldo con distancia administrativa 10.
+
 ip route 5.32.64.0 255.255.248.0 5.32.75.106
 ip route 5.32.64.0 255.255.248.0 5.32.75.102 10
 ip route 5.32.75.32 255.255.255.240 5.32.75.106
 ip route 5.32.75.32 255.255.255.240 5.32.75.102 10
 ip route 5.32.75.112 255.255.255.240 5.32.75.106
 ip route 5.32.75.112 255.255.255.240 5.32.75.102 10
+
+! Ruta predeterminada hacia ISP
+! Enviamos el tráfico sin una ruta específica al proveedor de Internet simulado.
+
 ip route 0.0.0.0 0.0.0.0 209.165.200.226
+
+! Guardado de la configuración
+! Guardamos los cambios para conservarlos después de un reinicio.
+
 end
 write memory
