@@ -1,11 +1,23 @@
 enable
 configure terminal
+
+! Configuración básica y seguridad
+! Identificamos el router y establecemos un aviso de acceso restringido.
+
 hostname R1
 no ip domain-lookup
 banner motd #Acceso restringido - Hendri Miguel Guzman Hernandez - 20260532#
+
+! Activación de la interfaz física
+! Habilitamos la conexión hacia el switch.
+
 interface GigabitEthernet0/0
  no shutdown
  exit
+
+! Configuración de VLAN 300 - Docentes y estudiantes
+! Configuramos Router-on-a-Stick, HSRP de respaldo y reenvío DHCP.
+
 interface GigabitEthernet0/0.300
  encapsulation dot1Q 300
  ip address 5.32.64.2 255.255.248.0
@@ -14,6 +26,10 @@ interface GigabitEthernet0/0.300
  standby 30 preempt
  ip helper-address 5.32.75.101
  exit
+
+! Configuración de VLAN 500 - Académicos
+! Configuramos la puerta de enlace redundante y el reenvío DHCP.
+
 interface GigabitEthernet0/0.500
  encapsulation dot1Q 500
  ip address 5.32.75.34 255.255.255.240
@@ -22,6 +38,10 @@ interface GigabitEthernet0/0.500
  standby 50 preempt
  ip helper-address 5.32.75.101
  exit
+
+! Configuración de VLAN 999 - Administración y nativa
+! Configuramos la subinterfaz nativa, HSRP de respaldo y reenvío DHCP.
+
 interface GigabitEthernet0/0.999
  encapsulation dot1Q 999 native
  ip address 5.32.75.114 255.255.255.240
@@ -30,11 +50,21 @@ interface GigabitEthernet0/0.999
  standby 99 preempt
  ip helper-address 5.32.75.101
  exit
+
+! Conexión hacia R3-DHCP
+! Asignamos la dirección IP y habilitamos el enlace al router central.
+
 interface GigabitEthernet0/0/0
  description Conexion hacia R3-DHCP
  ip address 5.32.75.102 255.255.255.252
  no shutdown
  exit
+
+! Ruta predeterminada
+! Enviamos el tráfico hacia redes desconocidas a R3-DHCP.
+! Guardado de la configuración
+! Guardamos los cambios para conservarlos después de un reinicio.
+
 ip route 0.0.0.0 0.0.0.0 5.32.75.101
 end
 write memory
